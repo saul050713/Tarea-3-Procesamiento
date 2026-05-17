@@ -1,0 +1,97 @@
+---
+title: "Tarea 3"
+format: html
+editor: visual
+---
+```{r}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(DT)
+library(plotly)
+```
+
+## Carga de datos
+
+```{r}
+datos <- read_csv("poblacion.csv")
+
+head(datos)
+dim(datos)
+```
+
+## Tabla interactiva
+
+```{r}
+datatable(datos)
+```
+
+## Gráfico 1: Dispersión
+
+```{r}
+g1 <- ggplot(datos,
+aes(x=Year, y=Value)) +
+geom_point(color="blue") +
+labs(
+title="Población a través del tiempo",
+x="Año",
+y="Población"
+)
+
+ggplotly(g1)
+```
+
+## Gráfico 2: Histograma
+
+```{r}
+g2 <- ggplot(datos,
+aes(x=Value)) +
+geom_histogram(
+fill="green",
+bins=30
+)+
+labs(
+title="Distribución de la población",
+x="Población",
+y="Frecuencia"
+)
+
+ggplotly(g2)
+```
+
+## Agrupación con dplyr
+
+```{r}
+top10 <- datos %>%
+group_by(`Country Name`) %>%
+summarise(
+promedio = mean(Value, na.rm=TRUE)
+) %>%
+arrange(desc(promedio)) %>%
+slice(1:10)
+
+top10
+```
+
+## Gráfico 3: Top 10 países
+
+```{r}
+g3 <- ggplot(
+top10,
+aes(
+x=reorder(`Country Name`, promedio),
+y=promedio
+)
+)+
+geom_col(fill="orange")+
+coord_flip()+
+labs(
+title="Top 10 países más poblados",
+x="País",
+y="Promedio de población"
+)
+
+ggplotly(g3)
+```
+
+
